@@ -1,0 +1,2 @@
+#This goes on each remote host in /etc/sudoers.d/ as homelab-updater 
+<user> ALL=(ALL) NOPASSWD: /usr/bin/apt-get
