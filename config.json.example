@@ -1,0 +1,19 @@
+{
+  "_comment": "SMTP config for homelab-updater. Install at /etc/homelab-updater/config.json with mode 0600.",
+
+  "smtp": {
+    "_comment_gmail":      "Gmail: host=smtp.gmail.com, port=587, encryption=starttls. Password must be a Google App Password (Account > Security > App Passwords), NOT your real password.",
+    "_comment_proton":     "Proton Mail Bridge (runs locally): host=127.0.0.1, port=1025, encryption=starttls. Use your bridge-specific password.",
+    "_comment_fastmail":   "Fastmail: host=smtp.fastmail.com, port=465, encryption=ssl. Use an app-specific password.",
+    "_comment_outlook":    "Outlook/Hotmail: host=smtp-mail.outlook.com, port=587, encryption=starttls.",
+
+    "host":       "smtp.gmail.com",
+    "port":       587,
+    "encryption": "starttls",
+    "user":       "email@gmail.com",
+    "password":   "#### #### #### ####"
+  },
+
+  "from_addr": "email@gmail.com",
+  "to_addrs":  ["email@gmail.com"]
+}
