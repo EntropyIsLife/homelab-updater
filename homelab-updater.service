@@ -1,0 +1,15 @@
+[Unit]
+Description=Homelab package updates across all hosts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/homelab-updater.py
+StandardOutput=journal
+StandardError=journal
+
+# ProtectSystem=strict removed: the local PVE update writes to /var, /usr, etc.
+# ProtectHome and NoNewPrivileges are kept; the service runs as root.
+ProtectHome=read-only
+NoNewPrivileges=true
