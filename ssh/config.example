@@ -1,116 +1,17 @@
-Ciphers aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+# Example /root/.ssh/config on the Proxmox host.
+# One entry per remote host; the alias must match "name" in HOSTS.
 
-#PRETTY_NAME="Ubuntu 20.04.6 LTS"
-host stoat-vm
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Ubuntu 20.04.6 LTS"        
-host fluxer-vm
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Ubuntu 20.04.6 LTS"
-host docker-apps
-        HostName <host-ip>
-        User youruser
-        
-#PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
-host tailscale-gateway
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"        
-host proton-tunnel
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"        
-host audiobookshelf
-        HostName <host-ip>
-        User youruser
-       
-#PRETTY_NAME="Alpine Linux v3.23"       
-host rustdesk-server
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"  
-host degoog
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Ubuntu 20.04.06 LTS"
-host throat-uptime
+#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+host web-server
         HostName <host-ip>
         User youruser
 
 #PRETTY_NAME="Ubuntu 24.04 LTS"
-host livesync-obsidian
+host media-server
         HostName <host-ip>
         User youruser
 
-#PRETTY_NAME="Ubuntu 24.04 LTS"
-host opencode-chamber
+#PRETTY_NAME="Alpine Linux v3.23"
+host dns-server
         HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host gpu-llm-copyparty
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host adventurelog
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host immich
-        HostName <host-ip>
-        User youruser
-
-#PRETTY_NAME="Ubuntu 24.04 LTS"
-host linkwarden
-        HostName <host-ip>
-	User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host bambuddy
-	HostName <host-ip>
-	User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host netboot-xyz
-        Hostname <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host discopanel
-        Hostname <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host discopanel-dmz
-        Hostname <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host manyfold
-        Hostname <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host uptimekuma
-        Hostname <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host frigate
-        Hostname <host-ip>
-        User youruser
-
-#PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
-host proxmox-backup-server
-        Hostname <host-ip>
         User youruser

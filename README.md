@@ -497,7 +497,6 @@ How the files here map to an installed system. Real secrets and runtime data are
 |`ssh/config.example`|`/root/.ssh/config`|Example host aliases; replace `<host-ip>` and `youruser` with your own|
 |`sudoers/homelab-updater.debian`|`/etc/sudoers.d/homelab-updater` on Debian/Ubuntu hosts|`0440`, validate with `visudo -cf` first|
 |`sudoers/homelab-updater.alpine`|`/etc/sudoers.d/homelab-updater` on Alpine hosts|`0440`, validate with `visudo -cf` first|
-|`archive/`|—|Earlier versions of the script and service file, for reference|
 
 **Not included:** logs (`/var/log/homelab-updater/`), disk state (`/var/lib/homelab-updater/disk-state.json`, holds disk serial numbers), and the SSH private key (`/root/.ssh/id_rsa`).
 

@@ -32,32 +32,13 @@ from pathlib import Path
 # Host inventory. Windows machines are not covered.
 # ---------------------------------------------------------------------------
 HOSTS = [
-    # Proxmox VE host — updated locally (no SSH)
-    {"name": "pve",                    "family": "debian", "user": "root", "local": True},
-    # Ubuntu 20.04
-    {"name": "fluxer-vm",              "family": "debian", "user": "youruser"},
-    # Ubuntu 24.04 LTS
-    {"name": "livesync-obsidian",      "family": "debian", "user": "youruser"},
-    {"name": "opencode-chamber",       "family": "debian", "user": "youruser"},
-    {"name": "linkwarden",             "family": "debian", "user": "youruser"},
-    # Debian 12
-    {"name": "docker-apps",            "family": "debian", "user": "youruser"},
-    {"name": "tailscale-gateway",      "family": "debian", "user": "youruser"},
-    {"name": "degoog",                 "family": "debian", "user": "youruser"},
-    # Debian 13
-    {"name": "proton-tunnel",          "family": "debian", "user": "youruser"},
-    {"name": "audiobookshelf",         "family": "debian", "user": "youruser"},
-    {"name": "gpu-llm-copyparty",      "family": "debian", "user": "youruser"},
-    {"name": "immich",                 "family": "debian", "user": "youruser"},
-    {"name": "bambuddy",               "family": "debian", "user": "youruser"},
-    {"name": "netboot-xyz",            "family": "debian", "user": "youruser"},
-    {"name": "discopanel-dmz",         "family": "debian", "user": "youruser"},
-    {"name": "manyfold",               "family": "debian", "user": "youruser"},
-    {"name": "uptimekuma",             "family": "debian", "user": "youruser"},
-    {"name": "frigate",                "family": "debian", "user": "youruser"},
-    {"name": "proxmox-backup-server",  "family": "debian", "user": "youruser"},
-    # Alpine 3.23
-    {"name": "rustdesk-server",        "family": "alpine", "user": "youruser"},
+    # The Proxmox VE host itself, updated locally (no SSH)
+    {"name": "pve",          "family": "debian", "user": "root", "local": True},
+    # Debian / Ubuntu / Mint VMs and containers (names must match /root/.ssh/config)
+    {"name": "web-server",   "family": "debian", "user": "youruser"},
+    {"name": "media-server", "family": "debian", "user": "youruser"},
+    # Alpine containers
+    {"name": "dns-server",   "family": "alpine", "user": "youruser"},
 ]
 
 # Wait up to 5 min for the dpkg/apt lock (e.g. unattended-upgrades, mintupdate)
