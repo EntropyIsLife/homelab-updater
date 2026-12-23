@@ -2,16 +2,14 @@
 
 Daily automated package updates for the Proxmox host and its VMs/LXC containers, plus a disk health check, with email reporting.
 
-*Last verified against the live system: 2026-12-23*
-
 ## Overview
 
-A Python script (`homelab-updater.py`) runs on the Proxmox host (`pve`). Each run:
+A Python script (`homelab-updater.py`) runs on the Proxmox VE host. Each run:
 
-1. Updates `pve` itself (locally, no SSH)
+1. Updates the Proxmox host itself (locally, no SSH)
 2. SSHes into each configured host, one at a time, and runs its package updates
 3. Retries failures that look temporary
-4. Checks SMART health on the physical disks in `pve`, plus ZFS pool status
+4. Checks SMART health on the Proxmox host's physical disks, plus ZFS pool status
 5. Emails a summary report
 
 A systemd timer starts it daily at noon, with a random delay of up to 5 minutes.
@@ -20,7 +18,7 @@ A systemd timer starts it daily at noon, with a random delay of up to 5 minutes.
 
 **Why it works without password prompts:**
 
-- SSH keys from `root@pve` to each host
+- SSH keys from `root` on the Proxmox host to each host
 - `NOPASSWD` sudo for `/usr/bin/apt-get` (Debian/Ubuntu/Mint) or `/sbin/apk` (Alpine), scoped to just the package manager
 - Host aliases defined in `/root/.ssh/config`
 
@@ -28,30 +26,26 @@ A systemd timer starts it daily at noon, with a random delay of up to 5 minutes.
 
 ## What gets updated
 
-|Host|OS|Family|
-|---|---|---|
-|`pve`|Proxmox VE 9 (Debian 13)|debian, local|
-|`fluxer-vm`|Ubuntu 20.04|debian|
-|`livesync-obsidian`|Ubuntu 24.04|debian|
-|`opencode-chamber`|Ubuntu 24.04|debian|
-|`linkwarden`|Ubuntu 24.04|debian|
-|`docker-apps`|Debian 12|debian|
-|`tailscale-gateway`|Debian 12|debian|
-|`degoog`|Debian 13|debian|
-|`proton-tunnel`|Linux Mint 22.2|debian|
-|`audiobookshelf`|Debian 13|debian|
-|`gpu-llm-copyparty`|Debian 13|debian|
-|`immich`|Debian 13|debian|
-|`bambuddy`|Debian 13|debian|
-|`netboot-xyz`|Debian 13|debian|
-|`discopanel-dmz`|Debian 13|debian|
-|`manyfold`|Debian 13|debian|
-|`uptimekuma`|Debian 13|debian|
-|`frigate`|Debian 13|debian|
-|`proxmox-backup-server`|Debian 13|debian|
-|`rustdesk-server`|Alpine 3.25|alpine|
+Every host in the `HOSTS` list at the top of `homelab-updater.py`. Edit it to match your own machines. Each entry gives the SSH alias, the package family and the login user:
 
-**Not covered:** Windows machines and the HomeAssistant VM.
+```python
+HOSTS = [
+    # The Proxmox host itself, updated locally (no SSH)
+    {"name": "pve",          "family": "debian", "user": "root", "local": True},
+    # Debian / Ubuntu / Mint VMs and containers
+    {"name": "web-server",   "family": "debian", "user": "youruser"},
+    {"name": "media-server", "family": "debian", "user": "youruser"},
+    # Alpine containers
+    {"name": "dns-server",   "family": "alpine", "user": "youruser"},
+]
+```
+
+|Family|Package manager|Tested on|
+|---|---|---|
+|`debian`|`apt-get`|Proxmox VE 9, Debian 12/13, Ubuntu 20.04/24.04, Linux Mint 22|
+|`alpine`|`apk`|Alpine 3.x|
+
+**Not covered:** Windows machines and appliance VMs that don't use `apt` or `apk` (for example Home Assistant OS).
 
 **Commands used:**
 
@@ -129,7 +123,7 @@ journalctl -u homelab-updater.service -f
 
 ## Disk health report
 
-The end of the email covers the physical disks in `pve` and the output of `zpool status -x`. It needs `smartmontools` installed.
+The end of the email covers the Proxmox host's physical disks and the output of `zpool status -x`. It needs `smartmontools` installed.
 
 |Status|Meaning|
 |---|---|
@@ -267,7 +261,7 @@ Field reference:
 - `name` — must match the SSH config alias exactly
 - `family` — `"debian"` for apt, `"alpine"` for apk
 - `user` — `"youruser"` normally, `"root"` if the SSH config logs in as root (skips sudo)
-- `local` — `True` only for `pve`; runs the update directly instead of over SSH
+- `local` — `True` only for the Proxmox host itself; runs the update directly instead of over SSH
 
 ### 5. Test it
 
@@ -275,7 +269,7 @@ Field reference:
 /usr/local/bin/homelab-updater.py
 ```
 
-The new host should appear in the output and the email. If it shows as FAILED, the email will tell you why. Then add it to the table at the top of this page.
+The new host should appear in the output and the email. If it shows as FAILED, the email will tell you why.
 
 ## Removing a host
 
@@ -297,7 +291,7 @@ Edit `/etc/systemd/system/homelab-updater.timer`. The `OnCalendar=` line uses sy
 
 |Schedule|OnCalendar value|
 |---|---|
-|Daily at noon (current)|`*-*-* 12:00:00`|
+|Daily at noon (default)|`*-*-* 12:00:00`|
 |Daily at 3 AM|`*-*-* 03:00:00`|
 |Sundays at noon|`Sun *-*-* 12:00:00`|
 |Twice a day (6 and 18)|`*-*-* 06,18:00:00`|
@@ -321,7 +315,7 @@ systemd-analyze calendar "*-*-* 12:00:00"
 
 ## Updating SMTP credentials
 
-Email currently goes through Gmail (`smtp.gmail.com`, port 587, `starttls`). Gmail needs an App Password, not your real password.
+The example config uses Gmail (`smtp.gmail.com`, port 587, `starttls`), which needs an App Password, not your real password. `config.example.json` also lists settings for Proton Mail Bridge, Fastmail and Outlook.
 
 Edit `/etc/homelab-updater/config.json`. No restart needed. Verify permissions afterward:
 
@@ -377,10 +371,8 @@ ls /usr/local/bin/homelab-updater.py.bak* /etc/systemd/system/homelab-updater.se
 To remove NOPASSWD from all the remote hosts (asks for each host's sudo password):
 
 ```bash
-for h in fluxer-vm livesync-obsidian opencode-chamber linkwarden docker-apps \
-         tailscale-gateway degoog proton-tunnel audiobookshelf gpu-llm-copyparty \
-         immich bambuddy netboot-xyz discopanel-dmz manyfold uptimekuma frigate \
-         proxmox-backup-server rustdesk-server; do
+# List every remote host from HOSTS
+for h in web-server media-server dns-server; do
     ssh -t "$h" sudo rm /etc/sudoers.d/homelab-updater
 done
 ```
@@ -413,7 +405,7 @@ sudo apt-get update
 sudo apt-get dist-upgrade
 ```
 
-Reboot afterward if a new kernel was installed. Rebooting `pve` takes down every VM and container.
+Reboot afterward if a new kernel was installed. Rebooting the Proxmox host takes down every VM and container.
 
 ### Email isn't arriving but the script seems to run
 
@@ -440,7 +432,7 @@ journalctl -u homelab-updater.service -n 30 --no-pager
 
 After editing the service file, run `systemctl daemon-reload`.
 
-> **Don't re-add `ProtectSystem=strict` or `ProtectHome`** to the service. `pve` updates itself through it, and a read-only filesystem can leave packages half-configured.
+> **Don't re-add `ProtectSystem=strict` or `ProtectHome`** to the service. The Proxmox host updates itself through it, and a read-only filesystem can leave packages half-configured.
 
 ### The timer didn't fire at the scheduled time
 
@@ -450,7 +442,7 @@ systemctl list-timers homelab-updater.timer  # what does NEXT say?
 journalctl -u homelab-updater.timer          # any errors?
 ```
 
-A start time up to 5 minutes after noon is normal. If `pve` was off at noon, the missed run starts after the next boot.
+A start time up to 5 minutes after noon is normal. If the Proxmox host was off at noon, the missed run starts after the next boot.
 
 If `NEXT` is blank or wrong:
 
@@ -463,7 +455,7 @@ systemctl restart homelab-updater.timer
 
 ```
 ┌────────────────────────────────────────┐
-│  Proxmox host (pve)                    │
+│  Proxmox VE host                       │
 │                                        │
 │  systemd timer (12:00 daily, +0-5 min) │
 │         │                              │
@@ -473,7 +465,7 @@ systemctl restart homelab-updater.timer
 │         ▼                              │
 │  /usr/local/bin/homelab-updater.py     │
 │    │                                   │
-│    ├─ update pve locally               │
+│    ├─ update the Proxmox host locally  │
 │    │                                   │
 │    ├─ for each remote host in HOSTS:   │
 │    │     ssh <host> <update cmd>       │
@@ -484,7 +476,7 @@ systemctl restart homelab-updater.timer
 │    │                                   │
 │    ├─ build summary email              │
 │    │                                   │
-│    └─ smtplib → Gmail SMTP             │
+│    └─ smtplib → SMTP server            │
 │                                        │
 │  Logs:   /var/log/homelab-updater/     │
 │  Config: /etc/homelab-updater/         │
@@ -494,15 +486,15 @@ systemctl restart homelab-updater.timer
 
 ## This repository
 
-How the files here map to the live system. Real secrets and runtime data are not in the repo (see `.gitignore`).
+How the files here map to an installed system. Real secrets and runtime data are not in the repo (see `.gitignore`).
 
 |Repo file|Installs to|Notes|
 |---|---|---|
 |`bin/homelab-updater.py`|`/usr/local/bin/homelab-updater.py`|`0755`|
 |`systemd/homelab-updater.service`|`/etc/systemd/system/`|`0644`|
 |`systemd/homelab-updater.timer`|`/etc/systemd/system/`|`0644`|
-|`config/config.example.json`|`/etc/homelab-updater/config.json`|**Redacted.** Fill in the Gmail address and App Password, then `chmod 600`|
-|`ssh/config.example`|`/root/.ssh/config`|**Redacted.** IP addresses replaced with `<host-ip>`|
+|`config/config.example.json`|`/etc/homelab-updater/config.json`|Fill in your SMTP server, address and password, then `chmod 600`|
+|`ssh/config.example`|`/root/.ssh/config`|Example host aliases; replace `<host-ip>` and `youruser` with your own|
 |`sudoers/homelab-updater.debian`|`/etc/sudoers.d/homelab-updater` on Debian/Ubuntu hosts|`0440`, validate with `visudo -cf` first|
 |`sudoers/homelab-updater.alpine`|`/etc/sudoers.d/homelab-updater` on Alpine hosts|`0440`, validate with `visudo -cf` first|
 |`archive/`|—|Earlier versions of the script and service file, for reference|
@@ -511,7 +503,7 @@ How the files here map to the live system. Real secrets and runtime data are not
 
 ### Dependencies
 
-On `pve`:
+On the Proxmox host:
 
 - `python3` (3.9+, standard library only, no pip packages)
 - `openssh-client`
@@ -519,7 +511,7 @@ On `pve`:
 - `zfsutils-linux` (optional, for the ZFS check)
 - `util-linux` (`lsblk`) and `bash`, present on any Debian system
 
-On each remote host: `openssh-server`, `sudo`, a `youruser` user with the SSH key from `root@pve`, and the sudoers rule above.
+On each remote host: `openssh-server`, `sudo`, a `youruser` user with root's SSH key from the Proxmox host, and the sudoers rule above.
 
 ### Install from this repo
 
@@ -528,7 +520,8 @@ install -m 0755 bin/homelab-updater.py /usr/local/bin/
 install -m 0644 systemd/homelab-updater.{service,timer} /etc/systemd/system/
 install -d -m 0755 /etc/homelab-updater
 install -m 0600 config/config.example.json /etc/homelab-updater/config.json
-vi /etc/homelab-updater/config.json    # add real address + App Password
+vi /etc/homelab-updater/config.json    # add your SMTP details
+vi /usr/local/bin/homelab-updater.py   # edit HOSTS to match your machines
 apt-get install -y smartmontools
 systemctl daemon-reload
 systemctl enable --now homelab-updater.timer
